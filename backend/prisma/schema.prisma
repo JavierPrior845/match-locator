@@ -1,0 +1,79 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [postgis]
+}
+
+enum Role {
+  USER
+  BAR_OWNER
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String   // Hashed via bcrypt/argon2
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bars      Bar[]    // Un propietario puede tener varios bares
+}
+
+model Bar {
+  id             String   @id @default(uuid())
+  ownerId        String
+  name           String
+  description    String?
+  address        String
+  
+  // Coordenadas PostGIS (Soporte Geográfico - SRID 4326)
+  location       Unsupported("geometry(Point, 4326)")?
+  
+  // Guardamos lat/lng redundantes para respuestas JSON rápidas sin parsear la geometría binaria
+  lat            Float
+  lng            Float
+
+  capacity       Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  owner          User     @relation(fields: [ownerId], references: [id])
+  events         Event[]
+
+  // Índice Gist crítico para búsquedas espaciales O(log N)
+  @@index([location], type: Gist) 
+}
+
+model Match {
+  id           String   @id @default(uuid())
+  homeTeam     String
+  awayTeam     String
+  tournament   String   // ej. "Mundial 2026"
+  kickoffTime  DateTime
+  status       String   @default("SCHEDULED") // SCHEDULED, LIVE, FINISHED
+  
+  events       Event[]
+  
+  @@index([kickoffTime]) // Optimización para listado de partidos del día
+}
+
+model Event {
+  id             String   @id @default(uuid())
+  barId          String
+  matchId        String
+  screensCount   Int      @default(1)
+  requiresBooking Boolean @default(false)
+  status         String   @default("ACTIVE")
+  
+  bar            Bar      @relation(fields: [barId], references: [id])
+  match          Match    @relation(fields: [matchId], references: [id])
+
+  // Restricción: un bar no proyecta el mismo partido múltiples veces
+  @@unique([barId, matchId]) 
+}

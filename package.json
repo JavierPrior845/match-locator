@@ -1,0 +1,13 @@
+{
+  "name": "web-mundial",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:backend": "npm run dev --prefix backend",
+    "build:backend": "npm run build --prefix backend",
+    "typecheck:backend": "npm run build --prefix backend"
+  },
+  "workspaces": [
+    "backend"
+  ]
+}
