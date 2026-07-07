@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="pinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00ff88" />
+      <stop offset="100%" stop-color="#00b35f" />
+    </linearGradient>
+  </defs>
+  <!-- Símbolo de Ubicación (Pin) -->
+  <path d="M50 5C27.9 5 10 22.9 10 45c0 26.5 40 50 40 50s40-23.5 40-50C90 22.9 72.1 5 50 5z" fill="url(#pinGrad)"/>
+  
+  <!-- Pelota de fútbol (Fondo blanco) -->
+  <circle cx="50" cy="40" r="24" fill="#ffffff"/>
+  
+  <!-- Patrón de hexágonos/pentágonos del balón de fútbol -->
+  <polygon points="50,28 60,35 56,47 44,47 40,35" fill="#121214"/>
+  <line x1="50" y1="28" x2="50" y2="16" stroke="#121214" stroke-width="3" stroke-linecap="round"/>
+  <line x1="60" y1="35" x2="70" y2="30" stroke="#121214" stroke-width="3" stroke-linecap="round"/>
+  <line x1="56" y1="47" x2="65" y2="56" stroke="#121214" stroke-width="3" stroke-linecap="round"/>
+  <line x1="44" y1="47" x2="35" y2="56" stroke="#121214" stroke-width="3" stroke-linecap="round"/>
+  <line x1="40" y1="35" x2="30" y2="30" stroke="#121214" stroke-width="3" stroke-linecap="round"/>
+  
+  <!-- Bordes de los pentágonos laterales cortados -->
+  <path d="M50 16 L 60 16 L 40 16 Z" fill="none" stroke="#121214" stroke-width="3"/>
+</svg>
