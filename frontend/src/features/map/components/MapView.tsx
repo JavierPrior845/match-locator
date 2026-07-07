@@ -73,6 +73,7 @@ export const MapView: React.FC<{ matchId: string }> = ({ matchId }) => {
   const handleLocationFound = (lat: number, lng: number) => {
     setCenter({ lat, lng });
     if (mapRef.current) {
+      mapRef.current.closePopup(); // Cerramos tarjetas abiertas para que no fuercen el re-centrado
       mapRef.current.flyTo([lat, lng], 14, { duration: 1.5 });
     }
     // El fetchBars se disparará gracias al MapMovementTracker
@@ -93,6 +94,7 @@ export const MapView: React.FC<{ matchId: string }> = ({ matchId }) => {
         setUserLocation({ lat: latitude, lng: longitude });
         setCenter({ lat: latitude, lng: longitude });
         if (mapRef.current) {
+          mapRef.current.closePopup(); // Fundamental: cerrar tarjeta para que no arrastre la cámara de vuelta
           mapRef.current.flyTo([latitude, longitude], 15, { duration: 1.5 });
         }
         fetchBars(latitude, longitude);
@@ -153,10 +155,16 @@ export const MapView: React.FC<{ matchId: string }> = ({ matchId }) => {
             position={[bar.lat, bar.lng]}
             ref={bar.id === sharedBarId ? (ref) => {
               if (ref) {
-                // Auto-abrimos la tarjeta con un pequeño retraso para que termine la animación de vuelo
-                setTimeout(() => ref.openPopup(), 1200);
+                // Auto-abrimos la tarjeta con un pequeño retraso
+                setTimeout(() => {
+                  ref.openPopup();
+                  // Evitamos que vuelva a robar el foco de la cámara en el futuro
+                  setSharedBarId(null);
+                  // Limpiamos la URL (borramos ?bar=...) para una experiencia impecable
+                  window.history.replaceState({}, document.title, window.location.pathname);
+                }, 1200);
               }
-            } : null}
+            } : undefined}
           >
             <Popup className={styles.premiumPopup}>
               <div className={styles.popupCard}>
