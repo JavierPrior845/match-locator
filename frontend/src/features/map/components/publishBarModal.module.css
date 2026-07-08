@@ -293,3 +293,27 @@
   cursor: not-allowed;
   transform: none;
 }
+
+@media (max-width: 600px) {
+  .modalContent {
+    width: 95%;
+    max-height: 95vh;
+  }
+  
+  .formRow {
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .tournamentsGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .formBody {
+    padding: 16px;
+  }
+  
+  .modalHeader {
+    padding: 16px;
+  }
+}

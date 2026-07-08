@@ -109,3 +109,9 @@
   font-weight: 800;
   color: var(--accent-color);
 }
+
+@media (max-width: 600px) {
+  .carouselContainer {
+    bottom: 80px; /* Asegurar espacio para Safari navbar si es necesario */
+  }
+}
