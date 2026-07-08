@@ -5,6 +5,7 @@ generator client {
 
 datasource db {
   provider   = "postgresql"
+  url        = env("DATABASE_URL")
   extensions = [postgis]
 }
 
@@ -25,6 +26,31 @@ model User {
   bars      Bar[]    // Un propietario puede tener varios bares
 }
 
+enum TournamentScope {
+  GLOBAL
+  DOMESTIC
+}
+
+model Tournament {
+  id          String   @id @default(uuid())
+  name        String   // Ej: "Mundial 2026", "LaLiga"
+  scope       TournamentScope
+  countryCode String?  // Ej: "ES", "GB", null si es GLOBAL
+  
+  bars        BarTournament[]
+  matches     Match[]
+}
+
+model BarTournament {
+  barId        String
+  tournamentId String
+  
+  bar          Bar        @relation(fields: [barId], references: [id])
+  tournament   Tournament @relation(fields: [tournamentId], references: [id])
+  
+  @@id([barId, tournamentId])
+}
+
 model Bar {
   id             String   @id @default(uuid())
   ownerId        String
@@ -43,8 +69,11 @@ model Bar {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
+  // Torneos y Piloto Automático
   owner          User     @relation(fields: [ownerId], references: [id])
   events         Event[]
+  tournaments    BarTournament[]
+  broadcastsAll  Boolean  @default(false)
 
   // Índice Gist crítico para búsquedas espaciales O(log N)
   @@index([location], type: Gist) 
@@ -54,11 +83,12 @@ model Match {
   id           String   @id @default(uuid())
   homeTeam     String
   awayTeam     String
-  tournament   String   // ej. "Mundial 2026"
+  tournamentId String
   kickoffTime  DateTime
   status       String   @default("SCHEDULED") // SCHEDULED, LIVE, FINISHED
   
   events       Event[]
+  tournament   Tournament @relation(fields: [tournamentId], references: [id])
   
   @@index([kickoffTime]) // Optimización para listado de partidos del día
 }

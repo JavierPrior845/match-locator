@@ -13,12 +13,19 @@ export const PublishBarModal: React.FC<PublishBarModalProps> = ({ onClose, onPub
     capacity: 50,
     screensCount: 1,
     requiresBooking: false,
+    broadcastsAll: false,
+    selectedTournaments: [] as string[]
   });
   
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (formData.selectedTournaments.length === 0 && !formData.broadcastsAll) {
+      alert('Por favor, selecciona al menos un torneo o marca la opción de "Retransmito TODO".');
+      return;
+    }
+    
     setIsSubmitting(true);
     
     try {
@@ -47,7 +54,9 @@ export const PublishBarModal: React.FC<PublishBarModalProps> = ({ onClose, onPub
         distance_meters: 0,
         imageUrl: 'https://images.unsplash.com/photo-1543007631-283050bb3e8c?auto=format&fit=crop&w=300&q=80',
         rating: 5.0,
-        reviewsCount: 0
+        reviewsCount: 0,
+        tournaments: formData.selectedTournaments,
+        broadcastsAll: formData.broadcastsAll
       };
       
       // Timeout simulando latencia de red
@@ -62,6 +71,16 @@ export const PublishBarModal: React.FC<PublishBarModalProps> = ({ onClose, onPub
       alert('Error publicando el local.');
       setIsSubmitting(false);
     }
+  };
+
+  const toggleTournament = (tournamentId: string) => {
+    const isSelected = formData.selectedTournaments.includes(tournamentId);
+    setFormData({
+      ...formData,
+      selectedTournaments: isSelected
+        ? formData.selectedTournaments.filter(id => id !== tournamentId)
+        : [...formData.selectedTournaments, tournamentId]
+    });
   };
 
   return (
@@ -97,6 +116,39 @@ export const PublishBarModal: React.FC<PublishBarModalProps> = ({ onClose, onPub
           <div className={styles.formCheckbox}>
             <input type="checkbox" id="requiresBooking" checked={formData.requiresBooking} onChange={e => setFormData({...formData, requiresBooking: e.target.checked})} />
             <label htmlFor="requiresBooking">¿Requiere reserva previa para los partidos?</label>
+          </div>
+          
+          <div className={styles.tournamentsSection}>
+            <label className={styles.sectionLabel}>Torneos que retransmites (Piloto Automático)</label>
+            <p className={styles.sectionHint}>Selecciona los torneos y tu local aparecerá automáticamente en el mapa cada vez que haya un partido.</p>
+            
+            <div className={`${styles.masterSwitch} ${formData.broadcastsAll ? styles.masterSwitchActive : ''}`} onClick={() => setFormData({...formData, broadcastsAll: !formData.broadcastsAll, selectedTournaments: []})}>
+              <div className={styles.switchIcon}>⭐</div>
+              <div className={styles.switchText}>
+                <strong>Sports Bar Total</strong>
+                <span>Retransmito TODO (Cualquier liga y partido)</span>
+              </div>
+              <div className={styles.switchToggle}>
+                <div className={styles.toggleKnob}></div>
+              </div>
+            </div>
+
+            <div className={`${styles.tournamentsGrid} ${formData.broadcastsAll ? styles.gridDisabled : ''}`}>
+              {[
+                { id: 'mundial', label: '🌍 Mundial 2026 (Global)' },
+                { id: 'champions', label: '🏆 Champions League (Global)' },
+                { id: 'laliga', label: '🇪🇸 LaLiga EA Sports' },
+                { id: 'premier', label: '🇬🇧 Premier League' }
+              ].map(t => (
+                <div 
+                  key={t.id} 
+                  className={`${styles.tournamentPill} ${formData.selectedTournaments.includes(t.id) ? styles.activePill : ''}`} 
+                  onClick={() => !formData.broadcastsAll && toggleTournament(t.id)}
+                >
+                  {t.label}
+                </div>
+              ))}
+            </div>
           </div>
           
           <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
