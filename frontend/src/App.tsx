@@ -1,12 +1,14 @@
+import { useState } from 'react';
 import { MapView } from './features/map/components/MapView';
+import { MatchCarousel } from './features/matches/components/MatchCarousel';
 
 function App() {
-  // Simulamos que vemos el partido "ESPAÑA VS ALEMANIA"
-  const DEMO_MATCH_ID = "match-1234";
+  const [selectedMatchId, setSelectedMatchId] = useState<string>('match-1234');
 
   return (
-    <main>
-      <MapView matchId={DEMO_MATCH_ID} />
+    <main style={{ position: 'relative' }}>
+      <MapView matchId={selectedMatchId} />
+      <MatchCarousel selectedMatchId={selectedMatchId} onMatchSelect={setSelectedMatchId} />
     </main>
   );
 }

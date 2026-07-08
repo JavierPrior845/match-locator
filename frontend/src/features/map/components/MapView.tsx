@@ -5,6 +5,7 @@ import type { BarLocationInfo } from '../services/map.service';
 import { SearchBar } from './SearchBar';
 import { PublishBarModal } from './PublishBarModal';
 import { ShareWatchParty } from '../../social/components/ShareWatchParty';
+import { LiveScoreBadge } from './LiveScoreBadge';
 import styles from './map.module.css';
 import L from 'leaflet';
 
@@ -55,6 +56,10 @@ export const MapView: React.FC<{ matchId: string }> = ({ matchId }) => {
     } else {
       fetchBars(DEFAULT_CENTER.lat, DEFAULT_CENTER.lng);
     }
+    
+    // Limpiamos los bares al cambiar de partido para forzar el re-render visual
+    setBars([]);
+    
   }, [matchId]);
 
   const fetchBars = async (lat: number, lng: number) => {
@@ -168,6 +173,7 @@ export const MapView: React.FC<{ matchId: string }> = ({ matchId }) => {
           >
             <Popup className={styles.premiumPopup}>
               <div className={styles.popupCard}>
+                <LiveScoreBadge matchId={matchId} />
                 {bar.imageUrl && (
                   <div className={styles.popupImageContainer}>
                     <img src={bar.imageUrl} alt={bar.name} className={styles.popupImage} />
