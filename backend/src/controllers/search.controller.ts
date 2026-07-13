@@ -18,7 +18,7 @@ export async function getNearbyMatchesHandler(
     
     // 3. Ejecución
     const results = await matchService.getNearbyBarsForMatch(
-      matchId, query.lat, query.lng, query.radius, query.limit
+      matchId, query.lat, query.lng, query.radius, query.limit, query.userLat, query.userLng
     );
 
     return reply.code(200).send({

@@ -3,7 +3,11 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 export class MatchService {
-  async getNearbyBarsForMatch(matchId: string, lat: number, lng: number, radius: number, limit: number) {
+  async getNearbyBarsForMatch(matchId: string, lat: number, lng: number, radius: number, limit: number, userLat?: number, userLng?: number) {
+    // Si no tenemos ubicación de usuario, calculamos distancia respecto al centro de búsqueda
+    const distLat = userLat ?? lat;
+    const distLng = userLng ?? lng;
+
     // NOTA ARQUITECTURA: ST_DWithin hace uso del índice GIST y calcula en metros si usamos geography.
     // Usamos variables sanitizadas por Prisma ($queryRaw) para evitar SQL Injection.
     const bars = await prisma.$queryRaw`
@@ -13,10 +17,10 @@ export class MatchService {
         COALESCE(e."screensCount", 1) as "screensCount",
         ST_Distance(
           b.location::geography, 
-          ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography
+          ST_SetSRID(ST_MakePoint(${distLng}, ${distLat}), 4326)::geography
         ) AS "distance_meters"
       FROM "Bar" b
-      LEFT JOIN "Event" e ON b.id = e."barId" AND e."matchId" = ${matchId} AND e.status = 'ACTIVE'
+      LEFT JOIN "Event" e ON b.id = e."barId" AND e."matchId" = ${matchId}::text AND e.status = 'ACTIVE'
       WHERE ST_DWithin(
           b.location::geography,
           ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography,

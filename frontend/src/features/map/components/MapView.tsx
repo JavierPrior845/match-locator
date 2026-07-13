@@ -47,7 +47,7 @@ export const MapView: React.FC<{ matchId: string, onOpenLegal: (page: 'privacy'|
           if (mapRef.current) {
             mapRef.current.flyTo([latitude, longitude], 14, { duration: 1.5 });
           }
-          fetchBars(latitude, longitude);
+          fetchBars(latitude, longitude, { lat: latitude, lng: longitude });
         },
         () => {
           fetchBars(DEFAULT_CENTER.lat, DEFAULT_CENTER.lng);
@@ -62,10 +62,11 @@ export const MapView: React.FC<{ matchId: string, onOpenLegal: (page: 'privacy'|
     
   }, [matchId]);
 
-  const fetchBars = async (lat: number, lng: number) => {
+  const fetchBars = async (lat: number, lng: number, currentLoc?: {lat: number, lng: number}) => {
     setIsLoading(true);
     try {
-      const data = await MapAPI.getNearbyBars(matchId, lat, lng, 5000);
+      const loc = currentLoc ?? userLocation ?? undefined;
+      const data = await MapAPI.getNearbyBars(matchId, lat, lng, 5000, loc?.lat, loc?.lng);
       setBars(data);
     } catch (error) {
       console.error(error);
@@ -102,7 +103,7 @@ export const MapView: React.FC<{ matchId: string, onOpenLegal: (page: 'privacy'|
           mapRef.current.closePopup(); // Fundamental: cerrar tarjeta para que no arrastre la cámara de vuelta
           mapRef.current.flyTo([latitude, longitude], 15, { duration: 1.5 });
         }
-        fetchBars(latitude, longitude);
+        fetchBars(latitude, longitude, { lat: latitude, lng: longitude });
       });
     } else {
       alert('Tu navegador no soporta geolocalización');
