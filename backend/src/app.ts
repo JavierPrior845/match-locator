@@ -1,10 +1,18 @@
 import fastify from 'fastify';
+import cors from '@fastify/cors';
 import { getNearbyMatchesHandler } from './controllers/search.controller.js';
+import { createBarHandler } from './controllers/bar.controller.js';
 
 const app = fastify({ logger: true });
 
-// Endpoint de búsqueda
+// Habilitar CORS para el Frontend
+app.register(cors, {
+  origin: true
+});
+
+// Endpoints
 app.get('/api/v1/matches/:matchId/nearby', getNearbyMatchesHandler);
+app.post('/api/v1/bars', createBarHandler);
 
 // Healthcheck
 app.get('/health', async () => {

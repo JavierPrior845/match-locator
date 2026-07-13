@@ -42,9 +42,23 @@ export const PublishBarModal: React.FC<PublishBarModalProps> = ({ onClose, onPub
       
       const { lat, lon } = geocodeData[0];
       
-      // Simulación de la API POST al Backend
-      const newBar = {
-        id: Math.random().toString(36).substr(2, 9),
+      // 3. Llamada API POST al Backend real
+      const response = await fetch('http://localhost:3000/api/v1/bars', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...formData,
+          lat: parseFloat(lat),
+          lng: parseFloat(lon)
+        })
+      });
+
+      if (!response.ok) throw new Error('Error al guardar el local en la base de datos');
+      
+      const result = await response.json();
+      
+      onPublishSuccess({
+        id: result.data.id,
         name: formData.name,
         address: formData.address,
         lat: parseFloat(lat),
@@ -58,18 +72,13 @@ export const PublishBarModal: React.FC<PublishBarModalProps> = ({ onClose, onPub
         reviewsCount: 0,
         tournaments: formData.selectedTournaments,
         broadcastsAll: formData.broadcastsAll
-      };
+      });
       
-      // Timeout simulando latencia de red
-      setTimeout(() => {
-        onPublishSuccess(newBar);
-        onClose();
-        setIsSubmitting(false);
-      }, 800);
-      
+      onClose();
     } catch (error) {
       console.error(error);
       alert('Error publicando el local.');
+    } finally {
       setIsSubmitting(false);
     }
   };

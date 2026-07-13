@@ -41,37 +41,7 @@ export const MapAPI = {
       return result.data;
     } catch (error) {
       console.error("API Fetch Error:", error);
-      // Para efectos de DEMO si el backend está caído, retornamos un mock enriquecido
-      return [
-        {
-          id: 'demo-1',
-          name: 'Sport Bar El Campeón',
-          address: 'Plaza Mayor 1, Madrid',
-          lat: 40.4155, // Coordenadas fijas reales
-          lng: -3.7074,
-          capacity: 50,
-          requiresBooking: true,
-          screensCount: 3,
-          distance_meters: 450,
-          imageUrl: 'https://images.unsplash.com/photo-1575037614876-c385cb8148fb?auto=format&fit=crop&w=300&q=80',
-          rating: 4.8,
-          reviewsCount: 124
-        },
-        {
-          id: 'demo-2',
-          name: 'Tasca El Penalti',
-          address: 'Calle de Alcalá 50, Madrid',
-          lat: 40.4183, // Coordenadas fijas reales
-          lng: -3.6961,
-          capacity: 20,
-          requiresBooking: false,
-          screensCount: 1,
-          distance_meters: 800,
-          imageUrl: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=300&q=80',
-          rating: 4.2,
-          reviewsCount: 45
-        }
-      ];
+      throw error;
     }
   }
 };

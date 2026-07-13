@@ -36,35 +36,57 @@ El proyecto está dividido en dos grandes bloques completamente desacoplados:
 
 ## 🛠️ Cómo arrancar el proyecto localmente
 
+El proyecto es completamente funcional en local gracias a **Docker**, lo que evita que tengas que instalar bases de datos manualmente en tu sistema operativo. Sigue estos 3 pasos:
+
 ### Prerrequisitos
 - Node.js v18+
-- Docker (Para levantar PostgreSQL + PostGIS) - *Pendiente de integración final*
+- Docker y Docker Compose
 
-### Arrancar el Frontend (Modo Demo)
-El frontend está preparado con un sistema de *Fallback* que devuelve datos falsos (Mocks) si el backend no está disponible. Puedes probar la interfaz y el Deep Linking sin encender la base de datos:
+### 1. Levantar la Base de Datos (Docker)
+Levantamos un contenedor de PostgreSQL equipado con la extensión geográfica **PostGIS**.
+```bash
+docker compose up -d
+```
+*(La base de datos quedará corriendo en `localhost:5432` y los datos sobrevivirán a los reinicios gracias a los volúmenes de Docker).*
 
-\`\`\`bash
+### 2. Arrancar el Backend y Poblar la BD
+Abre una terminal en la carpeta `/backend`. Instalaremos las dependencias, enviaremos la estructura de tablas a Docker y ejecutaremos un script "Semilla" (`seed.ts`) que nos inyectará un par de Bares y Torneos de prueba para que el mapa no esté vacío.
+```bash
+cd backend
+npm install
+npx prisma db push
+npx tsx prisma/seed.ts
+npm run dev
+```
+*(El servidor de Fastify quedará escuchando peticiones en `http://localhost:3000`)*
+
+### 3. Arrancar el Frontend
+Abre una nueva pestaña en la terminal y arranca la interfaz de React/Vite.
+```bash
 cd frontend
 npm install
 npm run dev
-\`\`\`
-*(Abre http://localhost:5173 en tu navegador)*
+```
+*(Abre `http://localhost:5173` en tu navegador para ver la aplicación)*.
+> **Importante:** Puedes añadir `--host` al script `dev` si quieres probar la web desde tu teléfono móvil conectado a la misma red Wi-Fi.
 
 ### Compilación (Chequeo de Tipos estricto)
-Para verificar que el código TypeScript está impoluto antes de subirlo:
+Para verificar que el código TypeScript está impoluto antes de subir a producción:
 
-\`\`\`bash
+```bash
 # En el Frontend
+cd frontend
 npm run build
 
 # En el Backend
+cd backend
 npx tsc --noEmit
-\`\`\`
+```
 
 ---
 
 ## 🔮 Roadmap (Siguientes Pasos)
-- [ ] **Dockerización:** Añadir `docker-compose.yml` para un arranque de base de datos *1-click*.
-- [ ] **Conexión API:** Quitar los Mocks del frontend para consumir los datos de Prisma.
+- [x] **Dockerización:** Añadir `docker-compose.yml` para un arranque de base de datos *1-click*.
+- [x] **Conexión API:** Quitar los Mocks del frontend para consumir los datos de Prisma.
 - [ ] **Integración Yelp API:** Al publicar un local nuevo, el backend usará una API externa para buscar y cachear la foto y la puntuación real del local.
 - [ ] **Despliegue Cloud:** Render (Backend) + Vercel (Frontend) + NeonDB (PostGIS).

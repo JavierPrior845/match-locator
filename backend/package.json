@@ -13,6 +13,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@fastify/cors": "^11.3.0",
     "@prisma/client": "^6.19.3",
     "fastify": "^5.10.0",
     "zod": "^4.4.3"
@@ -22,5 +23,8 @@
     "prisma": "^6.19.3",
     "tsx": "^4.23.0",
     "typescript": "^6.0.3"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }
