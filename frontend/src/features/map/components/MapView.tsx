@@ -11,7 +11,7 @@ import L from 'leaflet';
 
 const DEFAULT_CENTER = { lat: 40.4168, lng: -3.7038 };
 
-export const MapView: React.FC<{ matchId: string }> = ({ matchId }) => {
+export const MapView: React.FC<{ matchId: string, onOpenLegal: (page: 'privacy'|'terms') => void }> = ({ matchId, onOpenLegal }) => {
   const [center, setCenter] = useState(DEFAULT_CENTER);
   const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
   const [bars, setBars] = useState<BarLocationInfo[]>([]);
@@ -222,6 +222,7 @@ export const MapView: React.FC<{ matchId: string }> = ({ matchId }) => {
         <PublishBarModal 
           onClose={() => setShowPublishModal(false)}
           onPublishSuccess={handlePublishSuccess}
+          onOpenLegal={onOpenLegal}
         />
       )}
     </div>

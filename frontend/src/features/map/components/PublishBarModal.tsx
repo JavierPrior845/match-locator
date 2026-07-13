@@ -4,9 +4,10 @@ import styles from './publishBarModal.module.css';
 interface PublishBarModalProps {
   onClose: () => void;
   onPublishSuccess: (newBar: any) => void;
+  onOpenLegal: (page: 'privacy' | 'terms') => void;
 }
 
-export const PublishBarModal: React.FC<PublishBarModalProps> = ({ onClose, onPublishSuccess }) => {
+export const PublishBarModal: React.FC<PublishBarModalProps> = ({ onClose, onPublishSuccess, onOpenLegal }) => {
   const [formData, setFormData] = useState({
     name: '',
     address: '',
@@ -149,6 +150,10 @@ export const PublishBarModal: React.FC<PublishBarModalProps> = ({ onClose, onPub
                 </div>
               ))}
             </div>
+          </div>
+          
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textAlign: 'center', marginTop: '10px' }}>
+            Al publicar tu local aceptas nuestros <a href="#" onClick={(e) => { e.preventDefault(); onOpenLegal('terms'); }} style={{ color: 'var(--accent-color)', textDecoration: 'none' }}>Términos de Servicio</a> y <a href="#" onClick={(e) => { e.preventDefault(); onOpenLegal('privacy'); }} style={{ color: 'var(--accent-color)', textDecoration: 'none' }}>Política de Privacidad</a>.
           </div>
           
           <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
