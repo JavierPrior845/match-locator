@@ -9,16 +9,15 @@ export class MatchService {
     const bars = await prisma.$queryRaw`
       SELECT 
         b.id, b.name, b.address, b.lat, b.lng, b.capacity,
-        e."requiresBooking", e."screensCount",
+        COALESCE(e."requiresBooking", false) as "requiresBooking", 
+        COALESCE(e."screensCount", 1) as "screensCount",
         ST_Distance(
           b.location::geography, 
           ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography
         ) AS "distance_meters"
       FROM "Bar" b
-      INNER JOIN "Event" e ON b.id = e."barId"
-      WHERE e."matchId" = ${matchId}::uuid
-        AND e.status = 'ACTIVE'
-        AND ST_DWithin(
+      LEFT JOIN "Event" e ON b.id = e."barId" AND e."matchId" = ${matchId} AND e.status = 'ACTIVE'
+      WHERE ST_DWithin(
           b.location::geography,
           ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography,
           ${radius}
