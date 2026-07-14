@@ -2,8 +2,12 @@ import fastify from 'fastify';
 import cors from '@fastify/cors';
 import { getNearbyMatchesHandler } from './controllers/search.controller.js';
 import { createBarHandler } from './controllers/bar.controller.js';
+import { startSyncCron } from './cron/sync.cron.js';
 
 const app = fastify({ logger: true });
+
+// Iniciar Cron Jobs en background
+startSyncCron();
 
 // Habilitar CORS para el Frontend
 app.register(cors, {

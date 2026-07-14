@@ -67,9 +67,9 @@ export const PublishBarModal: React.FC<PublishBarModalProps> = ({ onClose, onPub
         screensCount: formData.screensCount,
         requiresBooking: formData.requiresBooking,
         distance_meters: 0,
-        imageUrl: 'https://images.unsplash.com/photo-1543007631-283050bb3e8c?auto=format&fit=crop&w=300&q=80',
-        rating: 5.0,
-        reviewsCount: 0,
+        imageUrl: result.data.imageUrl,
+        rating: result.data.rating,
+        reviewsCount: result.data.reviewsCount,
         tournaments: formData.selectedTournaments,
         broadcastsAll: formData.broadcastsAll
       });

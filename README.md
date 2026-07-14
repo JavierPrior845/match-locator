@@ -15,6 +15,53 @@ Construida con un enfoque en **rendimiento, escalabilidad y eficiencia de costes
 - **📲 Social & Watch Parties (Deep Linking):** Permite generar enlaces únicos por bar (`?bar=...`) y compartirlos nativamente por WhatsApp. Al abrir el enlace, el mapa vuela automáticamente al bar y despliega su tarjeta de información.
 - **🎨 Diseño UI Premium:** Arquitectura CSS limpia basada en variables nativas (*Design Tokens*), estética oscura, *Glassmorphism* y micro-animaciones sin usar frameworks pesados.
 
+## 🗄️ Modelo de Datos (Base de Datos)
+
+El sistema está diseñado para manejar la complejidad de torneos, partidos y derechos de emisión de los bares. Aquí tienes el esquema relacional simplificado:
+
+```mermaid
+classDiagram
+    User "1" --> "*" Bar : owner
+    Bar "1" --> "*" Event : hosts
+    Bar "*" -- "*" Tournament : BarTournament (subscribes_to)
+    Tournament "1" --> "*" Match : contains
+    Match "1" --> "*" Event : is_broadcasted_in
+
+    class User {
+        +String id
+        +String email
+        +Role role
+    }
+
+    class Bar {
+        +String id
+        +String name
+        +Geometry location (PostGIS)
+        +Boolean broadcastsAll
+    }
+
+    class Match {
+        +String id
+        +String homeTeam
+        +String awayTeam
+        +DateTime kickoffTime
+    }
+
+    class Event {
+        +String id
+        +String barId
+        +String matchId
+        +Int screensCount
+        +Boolean requiresBooking
+    }
+
+    class Tournament {
+        +String id
+        +String name
+        +TournamentScope scope
+    }
+```
+
 ---
 
 ## 🏗️ Arquitectura del Monorepo

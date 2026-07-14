@@ -33,6 +33,7 @@ enum TournamentScope {
 
 model Tournament {
   id          String   @id @default(uuid())
+  externalApiId String? @unique // ID en la API externa (ej: API-Sports)
   name        String   // Ej: "Mundial 2026", "LaLiga"
   scope       TournamentScope
   countryCode String?  // Ej: "ES", "GB", null si es GLOBAL
@@ -58,6 +59,11 @@ model Bar {
   description    String?
   address        String
   
+  // Datos Cacheados de Yelp API
+  imageUrl       String?
+  rating         Float?
+  reviewsCount   Int?
+  
   // Coordenadas PostGIS (Soporte Geográfico - SRID 4326)
   location       Unsupported("geometry(Point, 4326)")?
   
@@ -81,6 +87,7 @@ model Bar {
 
 model Match {
   id           String   @id @default(uuid())
+  externalApiId String? @unique // ID del partido en la API externa
   homeTeam     String
   awayTeam     String
   tournamentId String

@@ -13,6 +13,7 @@ export class MatchService {
     const bars = await prisma.$queryRaw`
       SELECT 
         b.id, b.name, b.address, b.lat, b.lng, b.capacity,
+        b."imageUrl", b.rating, b."reviewsCount",
         COALESCE(e."requiresBooking", false) as "requiresBooking", 
         COALESCE(e."screensCount", 1) as "screensCount",
         ST_Distance(
