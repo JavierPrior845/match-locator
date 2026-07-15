@@ -33,4 +33,45 @@ export class MatchService {
     
     return bars;
   }
+
+  async getUpcomingMatches() {
+    // Buscar todos los partidos programados para el futuro o en vivo
+    const now = new Date();
+    // Restamos 2 horas para seguir mostrando los partidos que están en juego
+    const cutoff = new Date(now.getTime() - 2 * 60 * 60 * 1000); 
+
+    const matches = await prisma.match.findMany({
+      where: {
+        kickoffTime: { gte: cutoff }
+      },
+      include: {
+        tournament: true // Necesitamos saber de qué liga es
+      },
+      orderBy: {
+        kickoffTime: 'asc'
+      }
+    });
+
+    // Agrupación manual para facilitar la vida al frontend
+    const grouped = matches.reduce((acc, match) => {
+      const matchDate = match.kickoffTime.toDateString(); // Ej: "Thu Jul 16 2026"
+      const todayString = now.toDateString();
+      
+      const tomorrowDate = new Date(now);
+      tomorrowDate.setDate(now.getDate() + 1);
+      const tomorrowString = tomorrowDate.toDateString();
+
+      let groupKey = 'Otros Días';
+      if (matchDate === todayString) groupKey = 'Hoy';
+      else if (matchDate === tomorrowString) groupKey = 'Mañana';
+
+      if (!acc[groupKey]) {
+        acc[groupKey] = [];
+      }
+      acc[groupKey]!.push(match);
+      return acc;
+    }, {} as Record<string, typeof matches>);
+
+    return grouped;
+  }
 }

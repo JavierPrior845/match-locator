@@ -11,6 +11,7 @@ interface CreateBarBody {
   capacity: number;
   screenCount: number;
   broadcastsAll: boolean;
+  selectedTournaments?: string[];
 }
 
 async function fetchYelpData(name: string, lat: number, lng: number) {
@@ -61,7 +62,7 @@ export async function createBarHandler(
   reply: FastifyReply
 ) {
   try {
-    const { name, address, lat, lng, capacity, screenCount, broadcastsAll } = request.body;
+    const { name, address, lat, lng, capacity, screenCount, broadcastsAll, selectedTournaments = [] } = request.body;
 
     // Buscar un owner por defecto (el que creamos en el seed)
     const owner = await prisma.user.findFirst();
@@ -69,6 +70,19 @@ export async function createBarHandler(
 
     // Fetch a Yelp (o Fallback automático si no hay Key)
     const yelpData = await fetchYelpData(name, lat, lng);
+
+    // Asegurar que los torneos existen (Mock seguro para MVP)
+    const dbTournaments = await Promise.all(selectedTournaments.map(async (t_id) => {
+      return prisma.tournament.upsert({
+        where: { externalApiId: t_id },
+        update: {},
+        create: {
+          externalApiId: t_id,
+          name: t_id.toUpperCase(),
+          scope: 'DOMESTIC'
+        }
+      });
+    }));
 
     // Crear el bar en Prisma
     const newBar = await prisma.bar.create({
@@ -82,7 +96,12 @@ export async function createBarHandler(
         broadcastsAll: broadcastsAll === true,
         imageUrl: yelpData.imageUrl,
         rating: yelpData.rating,
-        reviewsCount: yelpData.reviewsCount
+        reviewsCount: yelpData.reviewsCount,
+        tournaments: {
+          create: dbTournaments.map(t => ({
+            tournamentId: t.id
+          }))
+        }
       }
     });
 

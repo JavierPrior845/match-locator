@@ -1,6 +1,6 @@
 import fastify from 'fastify';
 import cors from '@fastify/cors';
-import { getNearbyMatchesHandler } from './controllers/search.controller.js';
+import { getNearbyMatchesHandler, getUpcomingMatchesHandler } from './controllers/search.controller.js';
 import { createBarHandler } from './controllers/bar.controller.js';
 import { startSyncCron } from './cron/sync.cron.js';
 
@@ -15,6 +15,7 @@ app.register(cors, {
 });
 
 // Endpoints
+app.get('/api/v1/matches/upcoming', getUpcomingMatchesHandler);
 app.get('/api/v1/matches/:matchId/nearby', getNearbyMatchesHandler);
 app.post('/api/v1/bars', createBarHandler);
 

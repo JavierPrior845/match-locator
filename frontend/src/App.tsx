@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { MapView } from './features/map/components/MapView';
-import { MatchCarousel } from './features/matches/components/MatchCarousel';
+import { MatchSelector } from './features/matches/components/MatchSelector';
 import { LegalModal } from './features/legal/components/LegalModal';
 
 function App() {
-  const [selectedMatchId, setSelectedMatchId] = useState<string>('match-1234');
+  const [selectedMatchId, setSelectedMatchId] = useState<string>('');
   const [legalPage, setLegalPage] = useState<'privacy' | 'terms' | null>(null);
 
   return (
-    <main style={{ position: 'relative' }}>
+    <main style={{ position: 'relative', height: '100vh', width: '100vw', overflow: 'hidden' }}>
       <MapView matchId={selectedMatchId} onOpenLegal={setLegalPage} />
-      <MatchCarousel selectedMatchId={selectedMatchId} onMatchSelect={setSelectedMatchId} />
+      
+      {/* El MatchSelector flota por encima del mapa */}
+      <MatchSelector selectedMatchId={selectedMatchId} onMatchSelect={setSelectedMatchId} />
       
       <div style={{
         position: 'absolute',

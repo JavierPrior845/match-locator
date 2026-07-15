@@ -1,0 +1,170 @@
+.selectorContainer {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  width: 90%;
+  max-width: 400px;
+  font-family: 'Inter', sans-serif;
+}
+
+.toggleButton {
+  width: 100%;
+  background: rgba(30, 30, 40, 0.9);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  color: white;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.toggleButton:hover {
+  background: rgba(40, 40, 50, 0.95);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.toggleIcon {
+  font-size: 1.5rem;
+}
+
+.toggleInfo {
+  flex: 1;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+
+.toggleLabel {
+  font-size: 0.7rem;
+  color: #a0a0a0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.toggleMatch {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.chevron {
+  color: #a0a0a0;
+  font-size: 0.8rem;
+}
+
+.dropdownPanel {
+  margin-top: 8px;
+  background: rgba(25, 25, 35, 0.95);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  max-height: 60vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.loading, .empty {
+  padding: 20px;
+  text-align: center;
+  color: #a0a0a0;
+  font-size: 0.9rem;
+}
+
+.groupsContainer {
+  padding: 8px 0;
+}
+
+.groupSection {
+  margin-bottom: 16px;
+}
+
+.groupHeader {
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 0.8rem;
+  color: #00d2ff;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  position: sticky;
+  top: 0;
+  background: rgba(25, 25, 35, 0.98);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  z-index: 2;
+}
+
+.matchList {
+  display: flex;
+  flex-direction: column;
+}
+
+.matchItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.2s;
+}
+
+.matchItem:last-child {
+  border-bottom: none;
+}
+
+.matchItem:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.matchItem.active {
+  background: rgba(0, 210, 255, 0.1);
+  border-left: 3px solid #00d2ff;
+}
+
+.matchInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tournament {
+  font-size: 0.65rem;
+  color: #a0a0a0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.teamsRow {
+  font-size: 0.9rem;
+  color: #ffffff;
+}
+
+.matchTime {
+  font-size: 0.85rem;
+  color: #a0a0a0;
+  font-variant-numeric: tabular-nums;
+}
+
+.liveIndicator {
+  color: #ff3b30;
+  font-weight: 700;
+  font-size: 0.75rem;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}

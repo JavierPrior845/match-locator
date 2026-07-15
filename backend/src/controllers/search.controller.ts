@@ -41,3 +41,22 @@ export async function getNearbyMatchesHandler(
     });
   }
 }
+
+export async function getUpcomingMatchesHandler(
+  request: FastifyRequest,
+  reply: FastifyReply
+) {
+  try {
+    const upcoming = await matchService.getUpcomingMatches();
+    return reply.code(200).send({
+      success: true,
+      data: upcoming
+    });
+  } catch (error) {
+    request.log.error(error);
+    return reply.code(500).send({ 
+      success: false, 
+      message: 'Internal server error fetching upcoming matches.'
+    });
+  }
+}

@@ -145,10 +145,11 @@ export const PublishBarModal: React.FC<PublishBarModalProps> = ({ onClose, onPub
 
             <div className={`${styles.tournamentsGrid} ${formData.broadcastsAll ? styles.gridDisabled : ''}`}>
               {[
-                { id: 'mundial', label: '🌍 Mundial 2026 (Global)' },
-                { id: 'champions', label: '🏆 Champions League (Global)' },
-                { id: 'laliga', label: '🇪🇸 LaLiga EA Sports' },
-                { id: 'premier', label: '🇬🇧 Premier League' }
+                { id: 'mundial', label: '🌍 Mundial 2026' },
+                { id: 'champions', label: '🏆 Champions League' },
+                { id: 'laliga', label: '🇪🇸 LaLiga' },
+                { id: 'premier', label: '🇬🇧 Premier League' },
+                { id: 'libertadores', label: '🌎 Copa Libertadores' }
               ].map(t => (
                 <div 
                   key={t.id} 
@@ -159,6 +160,38 @@ export const PublishBarModal: React.FC<PublishBarModalProps> = ({ onClose, onPub
                 </div>
               ))}
             </div>
+
+            {!formData.broadcastsAll && (
+              <div className={styles.formGroup} style={{ marginTop: '15px' }}>
+                <label>Otras Ligas (Mundial)</label>
+                <select 
+                  className={styles.multiSelect}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val && !formData.selectedTournaments.includes(val)) {
+                      setFormData({ ...formData, selectedTournaments: [...formData.selectedTournaments, val] });
+                    }
+                  }}
+                  value=""
+                >
+                  <option value="" disabled>Selecciona para añadir...</option>
+                  <option value="ligamx">🇲🇽 Liga MX</option>
+                  <option value="seriea">🇮🇹 Serie A</option>
+                  <option value="bundesliga">🇩🇪 Bundesliga</option>
+                  <option value="mls">🇺🇸 MLS</option>
+                  <option value="argentina">🇦🇷 Primera División ARG</option>
+                  <option value="brasileirao">🇧🇷 Brasileirão</option>
+                </select>
+                {/* Mostrar etiquetas de ligas extra seleccionadas que no están en el top 5 */}
+                <div className={styles.extraPillsContainer} style={{ marginTop: '10px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {formData.selectedTournaments.filter(id => !['mundial', 'champions', 'laliga', 'premier', 'libertadores'].includes(id)).map(id => (
+                    <div key={id} className={`${styles.tournamentPill} ${styles.activePill}`} onClick={() => toggleTournament(id)}>
+                      {id.toUpperCase()} ✕
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           
           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textAlign: 'center', marginTop: '10px' }}>

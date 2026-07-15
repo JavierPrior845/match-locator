@@ -8,6 +8,10 @@ const API_KEY = process.env.FOOTBALL_API_KEY;
 
 export class FootballApiService {
   
+  // Top Ligas para sincronización (API-Sports IDs)
+  // Ej: 140 = LaLiga, 39 = Premier, 2 = Champions, 135 = Serie A, etc.
+  private topLeagueIds = [140, 39, 2, 135, 78, 61, 253, 262, 13];
+
   /**
    * Obtiene los partidos de los próximos X días.
    * Si no hay API_KEY, usa un fallback (Mock) para no romper la app.
@@ -19,12 +23,12 @@ export class FootballApiService {
     }
 
     try {
-      console.log('🔄 Sincronizando partidos desde la API Externa...');
-      // Aquí iría la lógica real de fetch usando API_KEY
-      // Ej: const response = await fetch(`${API_URL}fixtures?next=${daysAhead}`, { headers: { 'x-apisports-key': API_KEY }});
-      // const data = await response.json();
-      
-      // Mapeo e inserción (Upsert) a Prisma
+      console.log(`🔄 Sincronizando partidos de las Top ${this.topLeagueIds.length} Ligas...`);
+      // Iterar sobre las top leagues (1 petición por liga = ~20 peticiones, dentro del límite de 100/día)
+      // for (const leagueId of this.topLeagueIds) {
+      //   const response = await fetch(`${API_URL}fixtures?league=${leagueId}&next=${daysAhead}`, ...);
+      //   // Upsert a Prisma
+      // }
       
       console.log('✅ Sincronización completada con éxito.');
     } catch (error) {
