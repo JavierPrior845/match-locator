@@ -24,16 +24,82 @@ export class FootballApiService {
 
     try {
       console.log(`🔄 Sincronizando partidos de las Top ${this.topLeagueIds.length} Ligas...`);
-      // Iterar sobre las top leagues (1 petición por liga = ~20 peticiones, dentro del límite de 100/día)
-      // for (const leagueId of this.topLeagueIds) {
-      //   const response = await fetch(`${API_URL}fixtures?league=${leagueId}&next=${daysAhead}`, ...);
-      //   // Upsert a Prisma
-      // }
+      
+      for (const leagueId of this.topLeagueIds) {
+        await this.syncLeague(leagueId, daysAhead);
+      }
       
       console.log('✅ Sincronización completada con éxito.');
     } catch (error) {
       console.error('❌ Error sincronizando partidos:', error);
     }
+  }
+
+  private async syncLeague(leagueId: number, daysAhead: number) {
+    try {
+      const fixtures = await this.fetchLeagueFixtures(leagueId, daysAhead);
+      if (!fixtures || fixtures.length === 0) return;
+
+      for (const item of fixtures) {
+        await this.upsertFixture(item);
+      }
+    } catch (err) {
+      console.error(`Error procesando liga ${leagueId}:`, err);
+    }
+  }
+
+  private async fetchLeagueFixtures(leagueId: number, daysAhead: number): Promise<any[]> {
+    const url = `${API_URL}fixtures?league=${leagueId}&next=${daysAhead}`;
+    const response = await fetch(url, {
+      headers: {
+        'x-apisports-key': API_KEY as string,
+        'accept': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      console.error(`Error en API-Sports para liga ${leagueId}: ${response.status}`);
+      return [];
+    }
+
+    const data = await response.json() as any;
+    if (!data.response || !Array.isArray(data.response)) return [];
+    
+    return data.response;
+  }
+
+  private async upsertFixture(item: any) {
+    const { fixture, league, teams } = item;
+    if (!fixture || !league || !teams) return;
+
+    // 1. Upsert Tournament
+    const tournament = await prisma.tournament.upsert({
+      where: { externalApiId: String(league.id) },
+      update: { name: league.name, countryCode: league.country },
+      create: {
+        externalApiId: String(league.id),
+        name: league.name,
+        scope: TournamentScope.DOMESTIC,
+        countryCode: league.country || 'N/A'
+      }
+    });
+
+    // 2. Upsert Match
+    await prisma.match.upsert({
+      where: { externalApiId: String(fixture.id) },
+      update: {
+        kickoffTime: new Date(fixture.date),
+        status: fixture.status?.short || 'SCHEDULED'
+      },
+      create: {
+        externalApiId: String(fixture.id),
+        homeTeam: teams.home?.name || 'Unknown',
+        awayTeam: teams.away?.name || 'Unknown',
+        tournamentId: tournament.id,
+        kickoffTime: new Date(fixture.date),
+        status: fixture.status?.short || 'SCHEDULED'
+      }
+    });
   }
 
   async mockSync() {
