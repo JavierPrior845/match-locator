@@ -103,6 +103,11 @@ docker compose up -d
 ```
 *(La base de datos quedará corriendo en `localhost:5432` y los datos sobrevivirán a los reinicios gracias a los volúmenes de Docker).*
 
+Para ver el contenido de la base de datos
+```bash
+npx prisma studio
+```
+
 ### 2. Configurar Variables de Entorno
 Copia el archivo de ejemplo y rellena tus claves de las APIs (opcional para desarrollo local, pero recomendado).
 ```bash
